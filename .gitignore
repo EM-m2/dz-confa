@@ -1,0 +1,28 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editor and system files
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Temporary results and the assignment PDF
+/tmp/
+*.tmp
+*.temp
+/ИКБО-14-25-3.pdf
