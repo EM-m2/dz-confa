@@ -1,4 +1,8 @@
-?value: number | string | dictionary
+config: constant_declaration* dictionary
+constant_declaration: _LET identifier "=" value
+constant_reference: CONSTANT_REFERENCE
+
+?value: number | string | dictionary | constant_reference
 
 dictionary: "{" entry* "}"
 entry: identifier "=" value ";"
@@ -9,6 +13,8 @@ identifier: NAME
 OCTAL_NUMBER: /0[oO][0-7]+/
 Q_STRING: /q\([^()\r\n]*\)/
 NAME: /[a-z]+/
+_LET: /\blet\b/
+CONSTANT_REFERENCE: "$" NAME "$"
 
 LINE_COMMENT: /\\[^\r\n]*/
 BLOCK_COMMENT: /\/\*[\s\S]*?\*\//
