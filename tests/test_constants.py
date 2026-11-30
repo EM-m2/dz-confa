@@ -62,31 +62,56 @@ class ConstantTests(unittest.TestCase):
         text = "let first = 0o12\nlet second = $first$\n{ value = $second$; }"
         self.assertEqual(parse_config(text), {"value": 10})
 
+    def test_repeated_reference(self):
+        """Одна константа-словарь подставляется в несколько записей."""
+        text = """
+        let settings = { port = 0o12; }
+        { first = $settings$; second = $settings$; }
+        """
+        result = parse_config(text)
+        expected = {"first": {"port": 10}, "second": {"port": 10}}
+        self.assertEqual(result, expected)
+        self.assertIs(result["first"], result["second"])
+
+    def test_unused_constant(self):
+        """Объявление не добавляет запись в выходной словарь."""
+        text = "let unused = q(служебное)\n{ port = 0o12; }"
+        self.assertEqual(parse_config(text), {"port": 10})
+
     def test_unknown_constant(self):
         """В ошибке обращения указан ключ неизвестной константы."""
-        with self.assertRaises(ConstantError) as context:
+        message = r"^Константа 'unknown' ещё не объявлена\.$"
+        with self.assertRaisesRegex(ConstantError, message):
             parse_config("{ port = $unknown$; }")
-        self.assertEqual(
-            str(context.exception), "Константа 'unknown' ещё не объявлена."
-        )
 
     def test_duplicate_declaration(self):
         """Повторное объявление приводит к ошибке с именем константы."""
         text = "let port = 0o12\nlet port = 0o20\n{ value = $port$; }"
-        with self.assertRaises(ConstantError) as context:
+        message = r"^Константа 'port' уже объявлена\.$"
+        with self.assertRaisesRegex(ConstantError, message):
             parse_config(text)
-        self.assertEqual(
-            str(context.exception), "Константа 'port' уже объявлена."
-        )
 
     def test_reference_before_declaration(self):
         """Объявления обрабатываются в порядке появления."""
         text = "let second = $first$\nlet first = 0o12\n{ value = $second$; }"
-        with self.assertRaises(ConstantError) as context:
+        message = r"^Константа 'first' ещё не объявлена\.$"
+        with self.assertRaisesRegex(ConstantError, message):
             parse_config(text)
-        self.assertEqual(
-            str(context.exception), "Константа 'first' ещё не объявлена."
+
+    def test_invalid_declaration(self):
+        """Ошибки синтаксиса и расположения объявления выявляются."""
+        cases = (
+            "let port 0o12\n{}",
+            "let port =\n",
+            "let port = 0o12;\n{}",
+            "letport = 0o12\n{}",
+            "{ let port = 0o12; }",
+            "{}\nlet port = 0o12",
         )
+        for text in cases:
+            with self.subTest(text=text):
+                with self.assertRaises(UnexpectedInput):
+                    parse_config(text)
 
     def test_invalid_constant_name(self):
         """В объявлении и ссылке допустимы строчные латинские буквы."""
