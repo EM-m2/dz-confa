@@ -1,5 +1,7 @@
-?value: number | string
+?value: number | string | dictionary
 
+dictionary: "{" entry* "}"
+entry: identifier "=" value ";"
 number: OCTAL_NUMBER
 string: Q_STRING
 identifier: NAME
