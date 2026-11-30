@@ -1,0 +1,17 @@
+?value: number | string
+
+number: OCTAL_NUMBER
+string: Q_STRING
+identifier: NAME
+
+OCTAL_NUMBER: /0[oO][0-7]+/
+Q_STRING: /q\([^()\r\n]*\)/
+NAME: /[a-z]+/
+
+LINE_COMMENT: /\\[^\r\n]*/
+BLOCK_COMMENT: /\/\*[\s\S]*?\*\//
+
+%import common.WS
+%ignore WS
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
